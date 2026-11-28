@@ -16,10 +16,7 @@ final GoRouter appRouter = GoRouter(
         return TaskDetailScreen(taskId: id);
       },
     ),
-    GoRoute(
-      path: '/new',
-      builder: (context, state) => const TaskFormScreen(),
-    ),
+    GoRoute(path: '/new', builder: (context, state) => const TaskFormScreen()),
   ],
 );
 

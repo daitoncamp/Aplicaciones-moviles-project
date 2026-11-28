@@ -33,4 +33,21 @@ void main() {
 
     expect(find.text('Mis tareas'), findsOneWidget);
   });
+
+  test('Crear, editar y eliminar actualizan la lista', () async {
+    final viewModel = TasksViewModel(LocalTaskRepository());
+    await viewModel.loadTasks();
+    final initial = viewModel.tasks.length;
+
+    await viewModel.createTask('Tarea nueva', 'Descripción', 'Alta');
+    expect(viewModel.tasks.length, initial + 1);
+
+    final created = viewModel.tasks.last;
+    await viewModel.updateTask(created.copyWith(title: 'Tarea editada'));
+    expect(viewModel.findTask(created.id)!.title, 'Tarea editada');
+
+    await viewModel.deleteTask(created.id);
+    expect(viewModel.findTask(created.id), isNull);
+    expect(viewModel.tasks.length, initial);
+  });
 }

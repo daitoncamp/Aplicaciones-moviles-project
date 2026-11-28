@@ -107,3 +107,20 @@ La pantalla `Nueva tarea` (`/new`) se abre con el botón **Nueva tarea** de la l
 - **Fecha límite:** opcional, se elige con un selector de fecha.
 
 Al pulsar **Guardar** con datos válidos, el formulario devuelve un borrador a la lista, que muestra un mensaje de confirmación. Todavía no se crea nada en la API: el envío con POST se conectará en la sesión 10. **Cancelar** regresa sin mensaje.
+
+
+## Crear, editar y eliminar tareas (POST, PATCH y DELETE)
+
+TaskFlow completa el CRUD contra JSONPlaceholder:
+
+| Operación | Petición | Dónde se usa |
+|-----------|----------|--------------|
+| Crear | `POST /todos` | Botón **Nueva tarea** de la lista |
+| Editar título | `PATCH /todos/:id` | Botón **Editar título** del detalle |
+| Eliminar | `DELETE /todos/:id` | Botón **Eliminar tarea** del detalle, con confirmación |
+
+- La API solo conoce `title`, `completed` y `userId`. La descripción y la prioridad se guardan solo en la app.
+- Cada operación muestra un mensaje de éxito solo después de recibir la respuesta; si falla, se muestra un mensaje de error.
+- **JSONPlaceholder simula las escrituras:** responde como si guardara, pero no persiste nada. Al recargar o reiniciar la app, la lista vuelve a los datos originales.
+- Como la API responde siempre con el mismo id al crear, la app asigna el siguiente id libre para no duplicar tareas. Las tareas creadas en la sesión no se envían con PATCH/DELETE, porque el servidor nunca las almacenó.
+- La fecha límite del formulario todavía no se guarda en la tarea.
