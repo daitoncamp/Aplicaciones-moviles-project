@@ -2,6 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
 import 'package:taskflow/app/taskflow_app.dart';
+import 'package:taskflow/core/task_failure.dart';
+import 'package:taskflow/features/tasks/data/task_repository.dart';
+import 'package:taskflow/features/tasks/domain/task.dart';
 import 'package:taskflow/features/tasks/data/local_task_repository.dart';
 import 'package:taskflow/features/tasks/presentation/tasks_view_model.dart';
 
@@ -50,4 +53,42 @@ void main() {
     expect(viewModel.findTask(created.id), isNull);
     expect(viewModel.tasks.length, initial);
   });
+
+  test('Un TaskFailure se muestra como mensaje comprensible', () async {
+    final viewModel = TasksViewModel(_FailingRepository());
+    await viewModel.loadTasks();
+
+    expect(viewModel.errorMessage, 'Revisa tu conexión a internet.');
+    expect(viewModel.isLoading, isFalse);
+    expect(viewModel.tasks, isEmpty);
+  });
+}
+
+class _FailingRepository implements TaskRepository {
+  @override
+  Future<List<Task>> getTasks() async {
+    throw const TaskFailure('Revisa tu conexión a internet.');
+  }
+
+  @override
+  void save(Task task) {}
+
+  @override
+  Future<Task> createTask(
+    String title,
+    String description,
+    String priority,
+  ) async {
+    throw const TaskFailure('Revisa tu conexión a internet.');
+  }
+
+  @override
+  Future<void> updateTask(Task task) async {
+    throw const TaskFailure('Revisa tu conexión a internet.');
+  }
+
+  @override
+  Future<void> deleteTask(int id) async {
+    throw const TaskFailure('Revisa tu conexión a internet.');
+  }
 }

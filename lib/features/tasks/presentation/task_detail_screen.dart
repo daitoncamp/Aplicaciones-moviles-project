@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/task_failure.dart';
 import '../domain/task.dart';
 import 'tasks_view_model.dart';
 
@@ -12,7 +13,8 @@ class TaskDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final task = context.watch<TasksViewModel>().findTask(taskId);
+    final viewModel = context.watch<TasksViewModel>();
+    final task = viewModel.findTask(taskId);
 
     final priorityColor = switch (task?.priority) {
       'Alta' => Colors.red,
@@ -73,13 +75,17 @@ class TaskDetailScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 ElevatedButton.icon(
-                  onPressed: () => _editTitle(context, task),
+                  onPressed: viewModel.isSaving
+                      ? null
+                      : () => _editTitle(context, task),
                   icon: const Icon(Icons.edit),
                   label: const Text('Editar título'),
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton.icon(
-                  onPressed: () => _confirmDelete(context, task),
+                  onPressed: viewModel.isSaving
+                      ? null
+                      : () => _confirmDelete(context, task),
                   icon: const Icon(Icons.delete_outline),
                   label: const Text('Eliminar tarea'),
                 ),
@@ -135,11 +141,13 @@ class TaskDetailScreen extends StatelessWidget {
         ScaffoldMessenger.of(context)
             .showSnackBar(const SnackBar(content: Text('Tarea actualizada')));
       }
-    } catch (_) {
+    } catch (error) {
       if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('No se pudo actualizar')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('No se pudo actualizar. ${failureMessage(error)}'),
+          ),
+        );
       }
     }
   }
@@ -166,10 +174,14 @@ class TaskDetailScreen extends StatelessWidget {
     try {
       await context.read<TasksViewModel>().deleteTask(task.id);
       if (context.mounted) context.pop();
-    } catch (_) {
+    } catch (error) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No se pudo eliminar la tarea')),
+          SnackBar(
+            content: Text(
+              'No se pudo eliminar la tarea. ${failureMessage(error)}',
+            ),
+          ),
         );
       }
     }

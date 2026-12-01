@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/task_failure.dart';
 import 'task_card.dart';
 import 'task_form_screen.dart';
 import 'tasks_view_model.dart';
@@ -16,6 +17,12 @@ class TaskListScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Mis tareas'),
+        bottom: viewModel.isSaving
+            ? const PreferredSize(
+                preferredSize: Size.fromHeight(4),
+                child: LinearProgressIndicator(),
+              )
+            : null,
         actions: [
           IconButton(
             tooltip: 'Actualizar tareas',
@@ -28,31 +35,37 @@ class TaskListScreen extends StatelessWidget {
       ),
       body: _buildBody(context, viewModel),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () async {
-          final draft = await context.push<TaskDraft>('/new');
-          if (!context.mounted || draft == null) return;
-          try {
-            await context.read<TasksViewModel>().createTask(
-              draft.title,
-              draft.description,
-              draft.priority,
-            );
-            if (context.mounted) {
-              ScaffoldMessenger.of(context)
-                  .showSnackBar(const SnackBar(content: Text('Tarea creada')));
-            }
-          } catch (_) {
-            if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('No se pudo crear la tarea')),
-              );
-            }
-          }
-        },
+        onPressed: viewModel.isSaving ? null : () => _createTask(context),
         icon: const Icon(Icons.add),
         label: const Text('Nueva tarea'),
       ),
     );
+  }
+
+  Future<void> _createTask(BuildContext context) async {
+    final draft = await context.push<TaskDraft>('/new');
+    if (!context.mounted || draft == null) return;
+    try {
+      await context.read<TasksViewModel>().createTask(
+        draft.title,
+        draft.description,
+        draft.priority,
+      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('Tarea creada')));
+      }
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'No se pudo crear la tarea. ${failureMessage(error)}',
+            ),
+          ),
+        );
+      }
+    }
   }
 
   Widget _buildBody(BuildContext context, TasksViewModel viewModel) {

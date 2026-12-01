@@ -124,3 +124,21 @@ TaskFlow completa el CRUD contra JSONPlaceholder:
 - **JSONPlaceholder simula las escrituras:** responde como si guardara, pero no persiste nada. Al recargar o reiniciar la app, la lista vuelve a los datos originales.
 - Como la API responde siempre con el mismo id al crear, la app asigna el siguiente id libre para no duplicar tareas. Las tareas creadas en la sesión no se envían con PATCH/DELETE, porque el servidor nunca las almacenó.
 - La fecha límite del formulario todavía no se guarda en la tarea.
+
+
+## Manejo de errores
+
+Los errores técnicos de la API se traducen a mensajes comprensibles (`TaskFailure`, en `lib/core/task_failure.dart`). La traducción se hace en `RemoteTaskRepository`; las pantallas nunca muestran el error técnico, que queda solo en la consola.
+
+| Situación | Mensaje | Cómo provocarla |
+|-----------|---------|-----------------|
+| Sin conexión | "Revisa tu conexión a internet." | Apagar WiFi y datos del celular y pulsar Actualizar |
+| Espera agotada | "El servidor tardó demasiado." | Conexión muy lenta: la petición supera los 10 segundos |
+| Recurso inexistente | "No se encontró el recurso (HTTP 404)." | Cambiar temporalmente `/todos` por `/ruta-inexistente` en `TaskApiService` |
+| Fallo del servidor | "El servidor tuvo un problema (HTTP 5xx)…" | Respuesta 5xx de la API |
+| Otro código HTTP | "La API respondió con HTTP XXX." | Respuesta 4xx distinta de 404 |
+| Datos inesperados | "La API devolvió datos inesperados." | Respuesta con un formato distinto al esperado |
+
+- **Recuperación:** con el error en pantalla, restaurar la conexión (o la ruta) y pulsar **Reintentar**.
+- **Sin envíos duplicados:** mientras se crea, edita o elimina una tarea (`isSaving`), se deshabilita **Nueva tarea**, **Editar título** y **Eliminar tarea**, y aparece una barra de progreso. No se reintenta automáticamente ningún POST, porque podría duplicar una creación.
+- Para las pruebas de error se cambió temporalmente la ruta o la conexión; la ruta de prueba no quedó en el código.
