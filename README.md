@@ -142,3 +142,17 @@ Los errores técnicos de la API se traducen a mensajes comprensibles (`TaskFailu
 - **Recuperación:** con el error en pantalla, restaurar la conexión (o la ruta) y pulsar **Reintentar**.
 - **Sin envíos duplicados:** mientras se crea, edita o elimina una tarea (`isSaving`), se deshabilita **Nueva tarea**, **Editar título** y **Eliminar tarea**, y aparece una barra de progreso. No se reintenta automáticamente ningún POST, porque podría duplicar una creación.
 - Para las pruebas de error se cambió temporalmente la ruta o la conexión; la ruta de prueba no quedó en el código.
+
+
+## Pruebas
+
+Las pruebas no usan internet: en lugar de `RemoteTaskRepository` utilizan `FakeTaskRepository` (`test/fake_task_repository.dart`), que guarda las tareas en memoria y permite provocar éxito, lista vacía, error y espera.
+
+| Archivo | Qué comprueba |
+|---------|---------------|
+| `test/task_model_test.dart` | Conversión de JSON (`completed`, campos ausentes) y `copyWith` |
+| `test/tasks_view_model_test.dart` | Carga, lista vacía, error, completar y crear/editar/eliminar |
+| `test/task_widgets_test.dart` | Validación del formulario y estados de la lista (carga, vacío, error) |
+| `test/widget_test.dart` | Detalle de una tarea y mensaje de error del ViewModel |
+
+Para ejecutarlas: `flutter test`.

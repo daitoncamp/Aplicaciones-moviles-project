@@ -9,8 +9,9 @@ import 'package:taskflow/features/tasks/data/local_task_repository.dart';
 import 'package:taskflow/features/tasks/presentation/tasks_view_model.dart';
 
 void main() {
-  testWidgets('Cambiar el estado de una tarea actualiza el detalle',
-      (WidgetTester tester) async {
+  testWidgets('Cambiar el estado de una tarea actualiza el detalle', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(
       ChangeNotifierProvider<TasksViewModel>(
         create: (_) => TasksViewModel(LocalTaskRepository())..loadTasks(),
