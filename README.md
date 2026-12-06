@@ -156,3 +156,12 @@ Las pruebas no usan internet: en lugar de `RemoteTaskRepository` utilizan `FakeT
 | `test/widget_test.dart` | Detalle de una tarea y mensaje de error del ViewModel |
 
 Para ejecutarlas: `flutter test`.
+
+
+## Preferencias de usuario
+
+Desde el icono de **Configuración** de la lista se abre una pantalla donde se escribe y guarda el nombre mostrado.
+
+- Se guarda con `shared_preferences` (`SharedPreferencesAsync`) bajo la clave `user_name`; si todavía no hay nada guardado, se muestra "Estudiante".
+- Es una **preferencia local y no sensible** de este dispositivo: **no es una sesión autenticada**. La API de práctica no exige autenticación, así que no se guarda ningún token ni contraseña.
+- Para probarlo: escribir un nombre, pulsar **Guardar**, cerrar por completo la app y abrirla otra vez; la pantalla de configuración debe mostrar el nombre recordado. Hot Reload no sirve para esta prueba.
