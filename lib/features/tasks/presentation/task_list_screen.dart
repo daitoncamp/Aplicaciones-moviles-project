@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../core/task_failure.dart';
 import 'task_card.dart';
 import 'task_form_screen.dart';
+import 'task_search_controls.dart';
 import 'tasks_view_model.dart';
 
 class TaskListScreen extends StatelessWidget {
@@ -112,20 +113,34 @@ class TaskListScreen extends StatelessWidget {
       );
     }
 
-    return RefreshIndicator(
-      onRefresh: () => context.read<TasksViewModel>().loadTasks(),
-      child: ListView.builder(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
-        itemCount: viewModel.tasks.length,
-        itemBuilder: (context, index) {
-          final task = viewModel.tasks[index];
-          return TaskCard(
-            task: task,
-            onTap: () => context.push('/task/${task.id}'),
-          );
-        },
-      ),
+    final visibleTasks = viewModel.visibleTasks;
+
+    return Column(
+      children: [
+        const TaskSearchControls(),
+        if (visibleTasks.isEmpty)
+          const Expanded(
+            child: Center(child: Text('No hay resultados para estos filtros.')),
+          )
+        else
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: () => context.read<TasksViewModel>().loadTasks(),
+              child: ListView.builder(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(16),
+                itemCount: visibleTasks.length,
+                itemBuilder: (context, index) {
+                  final task = visibleTasks[index];
+                  return TaskCard(
+                    task: task,
+                    onTap: () => context.push('/task/${task.id}'),
+                  );
+                },
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

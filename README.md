@@ -165,3 +165,17 @@ Desde el icono de **Configuración** de la lista se abre una pantalla donde se e
 - Se guarda con `shared_preferences` (`SharedPreferencesAsync`) bajo la clave `user_name`; si todavía no hay nada guardado, se muestra "Estudiante".
 - Es una **preferencia local y no sensible** de este dispositivo: **no es una sesión autenticada**. La API de práctica no exige autenticación, así que no se guarda ningún token ni contraseña.
 - Para probarlo: escribir un nombre, pulsar **Guardar**, cerrar por completo la app y abrirla otra vez; la pantalla de configuración debe mostrar el nombre recordado. Hot Reload no sirve para esta prueba.
+
+
+## Búsqueda y filtros
+
+Sobre la lista hay controles para encontrar tareas sin volver a consultar la API:
+
+- **Buscar por título:** compara el texto con el título sin distinguir mayúsculas.
+- **Solo pendientes:** oculta las tareas completadas. Se puede combinar con la búsqueda.
+- **Limpiar filtros:** borra el texto y el filtro, y vuelve a mostrar todas las tareas cargadas.
+- Si ninguna tarea coincide, se muestra "No hay resultados para estos filtros." (distinto de "Todavía no hay tareas para mostrar.", que significa que la API no devolvió tareas).
+
+Los filtros solo cambian qué se muestra (`visibleTasks`); la lista original del ViewModel no se modifica.
+
+**Accesibilidad:** los botones con solo icono tienen `tooltip` (Actualizar tareas, Configuración) y el icono de estado de cada tarea tiene una etiqueta para lectores de pantalla ("Completada" o "Pendiente"). El estado nunca se indica solo con el color: también cambia el icono y el texto del detalle.

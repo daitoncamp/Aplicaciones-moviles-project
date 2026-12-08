@@ -16,6 +16,7 @@ class TaskCard extends StatelessWidget {
         leading: Icon(
           task.isCompleted ? Icons.check_circle : Icons.radio_button_unchecked,
           color: task.isCompleted ? Colors.green : null,
+          semanticLabel: task.isCompleted ? 'Completada' : 'Pendiente',
         ),
         title: Text(task.title),
         subtitle: Text('${task.priority} · ${task.description}'),
