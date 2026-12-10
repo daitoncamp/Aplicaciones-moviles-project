@@ -1,30 +1,118 @@
-HEAD
-# taskflow
+# TaskFlow
 
-A new Flutter project.
+TaskFlow es una app Flutter para que un estudiante organice sus actividades académicas y vea cuáles le faltan por entregar.
 
-## Getting Started
+**Problema:** necesito organizar mis actividades académicas y saber cuáles me faltan por entregar.
+**Usuario objetivo:** estudiante que planifica entregas semanales.
 
-This project is a starting point for a Flutter application.
+Qué hace hoy la app: consulta tareas desde una API pública de práctica, muestra lista y detalle, permite crear, editar el título, completar y eliminar tareas, busca y filtra, y recuerda un nombre de usuario en el dispositivo.
 
-A few resources to get you started if this is your first Flutter project:
+## Requisitos
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+- Flutter SDK con Dart `^3.13.7` (versión indicada en `pubspec.yaml`). Comprueba tu instalación con `flutter doctor`.
+- Android SDK (se instala con Android Studio) para compilar en Android.
+- Un emulador Android o un teléfono Android con depuración USB activada.
+- Conexión a internet: la lista se carga desde una API pública.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Instalación
 
-# Aplicaciones-moviles-project
- 3060d3181da83565d664e0be8cb72b9c2650b9a5
+Desde la raíz del proyecto (la carpeta que contiene `pubspec.yaml`):
+
+```bash
+git clone https://github.com/daitoncamp/aplicaciones-moviles-project.git
+cd aplicaciones-moviles-project
+flutter pub get
+flutter devices      # confirma que ves tu emulador o teléfono
+flutter run
+```
+
+No se necesitan claves, tokens ni archivos de configuración privados. El permiso de internet ya está declarado en `android/app/src/main/AndroidManifest.xml`.
+
+## Arquitectura
+
+```
+View → ViewModel → Repository → TaskApiService → API
+```
+
+| Capa | Archivo | Responsabilidad |
+|------|---------|-----------------|
+| Vistas | `lib/features/tasks/presentation/*_screen.dart`, `task_card.dart`, `task_search_controls.dart` | Pantallas y widgets; solo leen el ViewModel y le piden acciones |
+| ViewModel | `lib/features/tasks/presentation/tasks_view_model.dart` | Estado (`isLoading`, `isSaving`, `errorMessage`), búsqueda y filtros, operaciones CRUD |
+| Repositorio | `lib/features/tasks/data/task_repository.dart` (contrato), `remote_task_repository.dart` (API), `local_task_repository.dart` (datos en memoria) | Entrega tareas al ViewModel y traduce errores a `TaskFailure` |
+| Servicio | `lib/features/tasks/data/task_api_service.dart` | Peticiones HTTP con Dio |
+| Modelo | `lib/features/tasks/domain/task.dart` | Clase `Task` y conversión desde JSON |
+| Núcleo | `lib/core/` | Tema, `TaskFailure`, preferencias (`user_preferences.dart`) y pantalla de configuración |
+
+**Por dónde empezar a leer:**
+1. `lib/main.dart`: crea el repositorio y el `TasksViewModel` con Provider.
+2. `lib/app/taskflow_app.dart`: define las rutas con `go_router`.
+3. `task_list_screen.dart` → `task_detail_screen.dart` → `tasks_view_model.dart`.
+
+Rutas: `/` lista, `/task/:id` detalle, `/new` formulario, `/settings` configuración.
+
+Nota: `welcome_screen.dart` es una pantalla de bienvenida de una sesión anterior; actualmente no forma parte del flujo de navegación.
+
+## API y limitaciones
+
+- **URL base:** `https://jsonplaceholder.typicode.com` (API pública de práctica, sin autenticación).
+- **Endpoints usados** (recurso `/todos`):
+
+| Método | Ruta | Uso en la app |
+|--------|------|---------------|
+| GET | `/todos?userId=2` | Cargar la lista |
+| POST | `/todos` | Crear tarea |
+| PATCH | `/todos/:id` | Editar título |
+| DELETE | `/todos/:id` | Eliminar tarea |
+
+- **Campos JSON de la API:** `userId`, `id`, `title`, `completed`. TaskFlow guarda `completed` como `isCompleted`.
+- **Campos solo de la app:** `description` y `priority` no existen en la API; se muestran como "Sin descripción (API)" y "Sin prioridad (API)" para las tareas que llegan de ella.
+- **Los cambios son simulados:** JSONPlaceholder responde como si guardara, pero **no guarda nada de forma permanente**. Al actualizar o reiniciar la app, la lista vuelve a los datos originales.
+- Marcar una tarea como completada es un cambio local en memoria.
+- Las tareas creadas en la sesión no se envían con PATCH ni DELETE, porque el servidor nunca las almacenó.
+- La fecha límite del formulario todavía no se guarda en la tarea.
+- El nombre de usuario guardado en Configuración es una preferencia local del dispositivo, no una sesión autenticada.
+
+## Verificación de calidad
+
+Antes de entregar se ejecutan, desde la raíz del proyecto:
+
+```bash
+dart format lib test
+flutter analyze
+flutter test
+```
+
+Lista de verificación de flujos:
+
+- [x] La app inicia y consulta la API
+- [x] Lista y detalle muestran la tarea correcta
+- [x] Crear, editar y eliminar muestran éxito o error
+- [x] Reintentar recupera una carga fallida
+- [x] Filtros y preferencias funcionan
+- [x] `flutter analyze` y `flutter test` terminan bien
+
+## Capturas
+
+Las capturas están en `docs/capturas/`.
+
+| Pantalla | Archivo |
+|----------|---------|
+| Lista de tareas | `docs/capturas/lista.png` |
+| Detalle de una tarea | `docs/capturas/detalle.png` |
+| Formulario de nueva tarea | `docs/capturas/formulario.png` |
+| Manejo de errores (sin conexión) | `docs/capturas/error.png` |
+
+![Lista](docs/capturas/lista.png)
+![Detalle](docs/capturas/detalle.png)
+![Formulario](docs/capturas/formulario.png)
+![Error](docs/capturas/error.png)
 
 
+---
 
+# Historial de diseño por sesiones
 
-
-
+Las secciones siguientes documentan cada etapa del desarrollo.
 
 ## Alcance de TaskFlow
 
@@ -50,7 +138,7 @@ userId (entero que identifica al usuario de prueba).
 
 ### Pantallas previstas
 - Lista: tarjetas de tareas y acción para crear.
-- Detalle: información completa y futuras acciones de editar o eliminar.
+- Detalle: información completa y acciones de completar, editar título y eliminar.
 - Formulario: campos de título, descripción y prioridad.
 
 ### Requisitos no funcionales
@@ -66,8 +154,7 @@ userId (entero que identifica al usuario de prueba).
 | PATCH | /tasks/:id | actualizar tarea |
 | DELETE | /tasks/:id | eliminar tarea |
 
-La API concreta se elegirá después. Estas rutas son requisitos, no
-direcciones de un servidor ya conectado.
+Nota: estas rutas eran el requisito inicial. La API real elegida usa el recurso `/todos` (ver "API y limitaciones").
 
 ## API de tareas
 
@@ -90,7 +177,7 @@ La lista de tareas distingue cuatro situaciones. Así se provoca cada una:
 | Carga | Indicador circular | Abrir la app o pulsar Actualizar; con red lenta se ve más tiempo |
 | Éxito | Tarjetas de tareas del usuario 2 | Abrir la app con internet |
 | Vacío | "Todavía no hay tareas para mostrar." y botón Actualizar | Cambiar temporalmente `userId` a 9999 en `TaskApiService` y reiniciar la app |
-| Error | "No se pudieron cargar las tareas." y botón Reintentar | Apagar WiFi y datos del celular y pulsar Actualizar |
+| Error | Mensaje comprensible del error (ver "Manejo de errores") y botón Reintentar | Apagar WiFi y datos del celular y pulsar Actualizar |
 
 Reintentar: con el error en pantalla, volver a activar internet y pulsar **Reintentar**; la lista regresa sin reiniciar la app.
 
@@ -106,7 +193,7 @@ La pantalla `Nueva tarea` (`/new`) se abre con el botón **Nueva tarea** de la l
 - **Prioridad:** Alta, Media o Baja (por defecto Media).
 - **Fecha límite:** opcional, se elige con un selector de fecha.
 
-Al pulsar **Guardar** con datos válidos, el formulario devuelve un borrador a la lista, que muestra un mensaje de confirmación. Todavía no se crea nada en la API: el envío con POST se conectará en la sesión 10. **Cancelar** regresa sin mensaje.
+Al pulsar **Guardar** con datos válidos, el formulario devuelve un borrador a la lista, que muestra un mensaje de confirmación. La lista envía la tarea con POST a la API (ver la sección de CRUD más abajo). **Cancelar** regresa sin mensaje.
 
 
 ## Crear, editar y eliminar tareas (POST, PATCH y DELETE)
