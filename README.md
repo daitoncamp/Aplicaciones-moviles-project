@@ -93,19 +93,19 @@ Lista de verificación de flujos:
 
 ## Capturas
 
-Las capturas están en `docs/capturas/`.
+Las capturas están en `docs/capturas/`. La presentación escrita de la entrega final está en [`docs/entrega-final.md`](docs/entrega-final.md).
 
 | Pantalla | Archivo |
 |----------|---------|
-| Lista de tareas | `docs/capturas/lista.png` |
-| Detalle de una tarea | `docs/capturas/detalle.png` |
-| Formulario de nueva tarea | `docs/capturas/formulario.png` |
-| Manejo de errores (sin conexión) | `docs/capturas/error.png` |
+| Lista de tareas | `docs/capturas/01-lista.png` |
+| Detalle de una tarea | `docs/capturas/02-detalle.png` |
+| Formulario de nueva tarea | `docs/capturas/03-formulario.png` |
+| Manejo de errores (sin conexión) | `docs/capturas/04-error.png` |
 
-![Lista](docs/capturas/lista.png)
-![Detalle](docs/capturas/detalle.png)
-![Formulario](docs/capturas/formulario.png)
-![Error](docs/capturas/error.png)
+![Lista](docs/capturas/01-lista.png)
+![Detalle](docs/capturas/02-detalle.png)
+![Formulario](docs/capturas/03-formulario.png)
+![Error](docs/capturas/04-error.png)
 
 
 ---
